@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECHO · The two-island experiment</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+ <svg class="symbol" viewBox="0 0 42 38" aria-hidden="true"><path d="M3 16v6m7-12v18m7-24v30m7-25v20m7-16v12m7-9v6"/></svg>
+ <strong>ECHO</strong><span>Communication lab</span>
+ <div class="grow"></div>
+ <small class="badge">1,000 creatures</small>
+ <button id="info">How it works</button>
+ <button id="download" title="Save experiment data"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>CSV</button>
+ <button id="mute" aria-pressed="false" title="Toggle sound">Sound on</button>
+</header>
+<main>
+ <section class="theatre">
+  <div class="viewport">
+   <canvas id="space" aria-label="Two islands. Click a platform to focus. Drag to orbit and scroll to zoom."></canvas>
+   <div class="views">
+    <button data-side="0"><i></i>Dawn <small>500</small></button>
+    <button data-side="-1" aria-pressed="true">Both islands</button>
+    <button data-side="1"><i></i>Dusk <small>500</small></button>
+   </div>
+   <div class="signal" id="message" aria-live="polite"></div>
+   <span id="warning" hidden>WebGL 2 is unavailable. The audio and experiment controls are still active.</span>
+  </div>
+  <div class="console">
+   <div class="controls">
+    <select id="way" aria-label="Conversation direction"><option value="0">Dawn → Dusk</option><option value="1">Dusk → Dawn</option></select>
+    <div class="gate"><span>Gate</span><button data-site="0">1</button><button data-site="1">2</button><button data-site="2">3</button><button data-site="3">4</button></div>
+    <label class="switch"><input id="translate" type="checkbox">Translate</label>
+    <button id="pair" title="Pick another speaker and listener">Next pair</button>
+    <button class="primary" id="send">▶ Send call</button>
+   </div>
+   <div id="sounds"></div>
+  </div>
+ </section>
+ <aside>
+  <section class="trend">
+    <div class="row"><h2>Home accuracy</h2><small id="age"></small></div>
+    <div class="row scores"><div><span>Dawn</span><b id="aScore"></b></div><div><span>Dusk</span><b id="bScore"></b></div></div>
+    <div class="graph"><canvas id="plot" aria-label="Home accuracy by generation"></canvas><div id="baseline">25% chance</div></div>
+  </section>
+  <section class="lexicon">
+   <div class="row"><h2>Island dictionaries</h2><button id="challenge">Ear test ↗</button></div>
+   <p>Most common call for each gate</p>
+   <div class="table"><div class="col">Gate</div><div class="col">Dawn</div><div class="col">Dusk</div></div>
+   <div id="words"></div>
+  </section>
+  <section class="results">
+   <div class="row"><h2>First contact</h2><span id="direction"></span></div>
+   <div class="row triple">
+    <div><small>Direct</small><b id="direct">—</b></div>
+    <div><small>Shuffled</small><b id="shuffled">—</b></div>
+    <div><small>Translated</small><b id="translated">—</b></div>
+   </div>
+   <button id="test">Run 10,000 exchanges →</button>
+  </section>
+ </aside>
+</main>
+<footer>
+ <button id="settings" title="Change the world seed and mutation rate">Seed 73</button>
+ <button class="primary" id="train">▶ Train</button>
+ <button id="step" title="Train one generation">+1</button>
+ <div class="meter"><div class="row"><h2>Generation <b id="generation">0</b> <small>/ 1,000</small></h2><span id="rate"></span></div><progress id="progress" max="1000" value="0"></progress></div>
+ <label for="jump">Jump to</label><input id="jump" type="number" min="0" max="1000" value="20" required><button id="go">Go</button>
+ <button id="finish">1,000 »</button>
+</footer>
+<dialog id="report">
+ <form method="dialog" class="row"><h1>First contact</h1><button aria-label="Close results">✕</button></form>
+ <p id="subtitle"></p>
+ <div id="bars"></div>
+ <div class="columns">
+  <section><h2>Where they went</h2><p>Rows show the secret gate. Columns show the direct guess.</p><div id="grid"></div></section>
+  <section><h2>Translator</h2><p>Learned from 16 speakers per island. Hear both sides.</p><div id="routes"></div></section>
+ </div>
+ <form method="dialog" class="row"><p>2,500 trials per gate · 25% chance</p><button id="done">Back to islands</button></form>
+</dialog>
+<dialog id="config">
+ <form id="form">
+  <div class="row"><h1>New world</h1><button id="cancel" type="button" aria-label="Cancel">✕</button></div>
+  <p>Start both populations from scratch. Save the current history with CSV first if you want to keep it.</p>
+  <label>World seed<input id="seed" type="number" min="1" max="999999" value="73" required></label>
+  <label>Mutation per weight <output id="percent">1.5%</output></label>
+  <input type="range" id="mutation" min="0" max="10" step=".5" value="1.5" aria-label="Mutation percent">
+  <button class="primary" id="reset">Release 1,000 creatures</button>
+ </form>
+</dialog>
+<dialog id="quiz">
+ <form method="dialog" class="row"><h1>Can you speak Dawn?</h1><button aria-label="Exit ear test">✕</button></form>
+ <p id="question">Listen to one call and guess the hidden gate.</p>
+ <button id="again">▷ Replay sound</button>
+ <div id="answers"><button>1</button><button>2</button><button>3</button><button>4</button></div>
+ <div class="row"><strong id="feedback"></strong><button id="round">Next call →</button></div>
+</dialog>
+<dialog id="help">
+ <form method="dialog" class="row"><h1>Listen for agreement</h1><button aria-label="Close instructions">✕</button></form>
+ <h2>01 · Train in isolation</h2><p>Two groups of 500 start with random preferences. A speaker sees one of four gates. Its listener only receives a call ID. When the guess is right both score. The next generation inherits the winning weights with occasional mutations.</p>
+ <h2>02 · Watch the crowds</h2><p>Each dot represents one creature, colored by its call for the selected gate. The large figures show one pair in close-up. Choose a gate and send a call. Tap a sound to hear it. Drag to orbit, scroll to zoom, or use the island buttons.</p>
+ <h2>03 · Test a crossing</h2><p>Try 10,000 exchanges between strangers. Shuffle the calls to break their link with the right answer. Translate them using a small sample of speakers. No test changes a brain.</p>
+ <h2>04 · Try it yourself</h2><p>Memorize Dawn’s sounds in the dictionary and take the ear test. To start over, change the seed. Different worlds can agree, disagree or never settle on four distinct calls.</p>
+</dialog>
+<script src="assets/three.min.js"></script>
+<script src="echo.js"></script>
+<script src="voice.js"></script>
+<script src="islands.js"></script>
+<script src="lab.js"></script>
+</body>
+</html>
